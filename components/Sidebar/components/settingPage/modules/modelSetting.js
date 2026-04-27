@@ -4,6 +4,10 @@ import {
   checkOllamaConnection,
   validateAllCustomModels,
   checkLMStudioConnection,
+  checkQwenApiKey,
+  checkDoubaoApiKey,
+  checkErnieApiKey,
+  checkGlmApiKey,
 } from "../utils/check";
 import { useState } from "react";
 import { X, CheckCircle, Loader2, ArrowRight, AlertTriangle } from "lucide-react";
@@ -19,6 +23,10 @@ import {
   setCustomConfig,
   setOpenAiUrl,
   getOpenAiUrl,
+  setQwenConfig,
+  setDoubaoConfig,
+  setErnieConfig,
+  setGlmConfig,
 } from "../../../../../public/storage";
 import { Tooltip } from "react-tooltip";
 
@@ -28,6 +36,10 @@ const MODEL_NAMES = {
   ollama: "Ollama",
   lmstudio: "LM Studio",
   custom: "自定义模型",
+  qwen: "通义千问",
+  doubao: "豆包",
+  ernie: "文心一言",
+  glm: "智谱清言",
 };
 
 const API_INFO = {
@@ -56,6 +68,30 @@ const API_INFO = {
       "添加您自己的模型配置。请提供模型的API端点、密钥和模型ID。模型ID是用于识别特定模型的唯一标识符。",
     link: "#",
   },
+  qwen: {
+    description:
+      "通义千问是阿里云推出的大语言模型，支持多种任务场景。登录阿里云Dashscope平台获取 API Key。",
+    link: "https://dashscope.console.aliyun.com/",
+    defaultUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  },
+  doubao: {
+    description:
+      "豆包是字节跳动推出的AI大语言模型，通过火山引擎方舟平台提供API服务。登录火山引擎获取 API Key。",
+    link: "https://console.volcengine.com/ark/",
+    defaultUrl: "https://ark.cn-beijing.volces.com/api/v3",
+  },
+  ernie: {
+    description:
+      "文心一言是百度推出的AI大语言模型，通过百度智能云提供API服务。登录百度智能云获取 API Key。",
+    link: "https://console.bce.baidu.com/",
+    defaultUrl: "https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop",
+  },
+  glm: {
+    description:
+      "智谱清言是智谱AI推出的大语言模型，通过开放平台提供API服务。登录智谱AI开放平台获取 API Key。",
+    link: "https://open.bigmodel.cn/",
+    defaultUrl: "https://open.bigmodel.cn/api/paas/v4",
+  },
 };
 
 const ModelSettings = ({ modelKey, settings, handleChange, modelList, setModelList }) => {
@@ -72,6 +108,10 @@ const ModelSettings = ({ modelKey, settings, handleChange, modelList, setModelLi
     ollama: { status: null, message: "" },
     lmstudio: { status: null, message: "" },
     custom: { status: null, message: "" },
+    qwen: { status: null, message: "" },
+    doubao: { status: null, message: "" },
+    ernie: { status: null, message: "" },
+    glm: { status: null, message: "" },
   });
 
   const [isVerifying, setIsVerifying] = useState(false);
@@ -148,6 +188,34 @@ const ModelSettings = ({ modelKey, settings, handleChange, modelList, setModelLi
             },
           }));
           return;
+        }
+        case "qwen": {
+          isValid = await checkQwenApiKey(apiKey, settings[modelKey].url);
+          if (isValid) {
+            await setQwenConfig(settings[modelKey].url || API_INFO.qwen.defaultUrl, apiKey);
+          }
+          break;
+        }
+        case "doubao": {
+          isValid = await checkDoubaoApiKey(apiKey, settings[modelKey].url);
+          if (isValid) {
+            await setDoubaoConfig(settings[modelKey].url || API_INFO.doubao.defaultUrl, apiKey);
+          }
+          break;
+        }
+        case "ernie": {
+          isValid = await checkErnieApiKey(apiKey, settings[modelKey].url);
+          if (isValid) {
+            await setErnieConfig(settings[modelKey].url || API_INFO.ernie.defaultUrl, apiKey);
+          }
+          break;
+        }
+        case "glm": {
+          isValid = await checkGlmApiKey(apiKey, settings[modelKey].url);
+          if (isValid) {
+            await setGlmConfig(settings[modelKey].url || API_INFO.glm.defaultUrl, apiKey);
+          }
+          break;
         }
       }
 

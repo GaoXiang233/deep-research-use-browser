@@ -160,6 +160,132 @@ export const super2brainModel = {
   },
 };
 
+export const qwenModel = {
+  "qwen-max": {
+    id: "qwen-max",
+    provider: "qwen",
+    supportsImage: false,
+    description: "通义千问大模型，适合复杂任务",
+  },
+  "qwen-plus": {
+    id: "qwen-plus",
+    provider: "qwen",
+    supportsImage: false,
+    description: "通义千问增强版，性能均衡",
+  },
+  "qwen-turbo": {
+    id: "qwen-turbo",
+    provider: "qwen",
+    supportsImage: false,
+    description: "通义千问快速版，响应迅速",
+  },
+  "qwen-long": {
+    id: "qwen-long",
+    provider: "qwen",
+    supportsImage: false,
+    description: "通义千问长文本版本",
+  },
+  "qwen-72b-chat": {
+    id: "qwen-72b-chat",
+    provider: "qwen",
+    supportsImage: false,
+    description: "通义千问72B对话模型",
+  },
+  "qwen-vl-plus": {
+    id: "qwen-vl-plus",
+    provider: "qwen",
+    supportsImage: true,
+    description: "通义千问多模态模型",
+  },
+};
+
+export const doubaoModel = {
+  "Doubao-pro-128k": {
+    id: "Doubao-pro-128k",
+    provider: "doubao",
+    supportsImage: false,
+    description: "豆包专业版，128K上下文",
+  },
+  "Doubao-lite-128k": {
+    id: "Doubao-lite-128k",
+    provider: "doubao",
+    supportsImage: false,
+    description: "豆包轻量版，128K上下文",
+  },
+  "Doubao-seed-1.8": {
+    id: "Doubao-seed-1.8",
+    provider: "doubao",
+    supportsImage: false,
+    description: "豆包Seed 1.8模型",
+  },
+  "Doubao-pro-32k": {
+    id: "Doubao-pro-32k",
+    provider: "doubao",
+    supportsImage: false,
+    description: "豆包专业版，32K上下文",
+  },
+  "Doubao-vision": {
+    id: "Doubao-vision",
+    provider: "doubao",
+    supportsImage: true,
+    description: "豆包多模态视觉模型",
+  },
+};
+
+export const ernieModel = {
+  "ERNIE-4.0-8K-Latest": {
+    id: "ERNIE-4.0-8K-Latest",
+    provider: "ernie",
+    supportsImage: false,
+    description: "文心一言4.0，最新版本",
+  },
+  "ERNIE-3.5-8K": {
+    id: "ERNIE-3.5-8K",
+    provider: "ernie",
+    supportsImage: false,
+    description: "文心一言3.5",
+  },
+  "ERNIE-Speed-128K": {
+    id: "ERNIE-Speed-128K",
+    provider: "ernie",
+    supportsImage: false,
+    description: "文心一言快速版，128K上下文",
+  },
+  "ERNIE-ViL-2.0": {
+    id: "ERNIE-ViL-2.0",
+    provider: "ernie",
+    supportsImage: true,
+    description: "文心一言多模态模型",
+  },
+};
+
+export const glmModel = {
+  "glm-4-32k": {
+    id: "glm-4-32k",
+    provider: "glm",
+    supportsImage: false,
+    description: "智谱清言GLM-4，32K上下文",
+  },
+  "glm-4v": {
+    id: "glm-4v",
+    provider: "glm",
+    supportsImage: true,
+    description: "智谱清言多模态模型",
+  },
+  "glm-3-turbo": {
+    id: "glm-3-turbo",
+    provider: "glm",
+    supportsImage: false,
+    description: "智谱清言GLM-3 Turbo",
+  },
+  "glm-4-flash": {
+    id: "glm-4-flash",
+    provider: "glm",
+    supportsImage: false,
+    description: "智谱清言GLM-4 Flash快速版",
+  },
+};
+
 export const AI_MODELS2 = {
   "Deepseek-R1": {
     id: "Deepseek-R1",

@@ -44,6 +44,14 @@ export default function Sidebar() {
           return "deepseek-chat";
         case "openai":
           return "gpt-4o-mini";
+        case "qwen":
+          return "qwen-turbo";
+        case "doubao":
+          return "Doubao-lite-128k";
+        case "ernie":
+          return "ERNIE-Speed-128K";
+        case "glm":
+          return "glm-4-flash";
         case "ollama": {
           const ollamaModels = await getOllamaModels();
           return Object.keys(ollamaModels)[0] || "llama3";

@@ -192,3 +192,210 @@ export async function getModelAndUrlConig() {
   const isModelConfig = await getItem("isModelConfig");
   return isModelConfig || false;
 }
+
+export async function setQwenConfig(url, apiKey) {
+  return setItem("qwenConfig", { url, apiKey });
+}
+
+export async function getQwenConfig() {
+  const config = await getItem("qwenConfig");
+  return config || {};
+}
+
+export async function setDoubaoConfig(url, apiKey) {
+  return setItem("doubaoConfig", { url, apiKey });
+}
+
+export async function getDoubaoConfig() {
+  const config = await getItem("doubaoConfig");
+  return config || {};
+}
+
+export async function setErnieConfig(url, apiKey) {
+  return setItem("ernieConfig", { url, apiKey });
+}
+
+export async function getErnieConfig() {
+  const config = await getItem("ernieConfig");
+  return config || {};
+}
+
+export async function setGlmConfig(url, apiKey) {
+  return setItem("glmConfig", { url, apiKey });
+}
+
+export async function getGlmConfig() {
+  const config = await getItem("glmConfig");
+  return config || {};
+}
+
+export async function getUnifiedModelConfigs() {
+  const [
+    deepseekConfig,
+    openaiConfig,
+    ollamaConfig,
+    lmstudioConfig,
+    customConfig,
+    qwenConfig,
+    doubaoConfig,
+    ernieConfig,
+    glmConfig,
+  ] = await Promise.all([
+    { apiKey: await getDeepSeekApiKey() },
+    { apiKey: await getOpenaiApiKey(), url: await getOpenAiUrl() },
+    getOllamaConfig(),
+    getLmstudioConfig(),
+    getCustomConfig(),
+    getQwenConfig(),
+    getDoubaoConfig(),
+    getErnieConfig(),
+    getGlmConfig(),
+  ]);
+
+  return {
+    deepseek: deepseekConfig,
+    openai: openaiConfig,
+    ollama: {
+      url: ollamaConfig.url || "http://localhost:11434",
+      apiKey: ollamaConfig.apiKey || "",
+    },
+    lmstudio: {
+      url: lmstudioConfig.url || "http://localhost:1234",
+      apiKey: lmstudioConfig.apiKey || "",
+    },
+    custom: {
+      url: customConfig.url || "",
+      apiKey: customConfig.apiKey || "",
+    },
+    qwen: {
+      url: qwenConfig.url || "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      apiKey: qwenConfig.apiKey || "",
+    },
+    doubao: {
+      url: doubaoConfig.url || "https://ark.cn-beijing.volces.com/api/v3",
+      apiKey: doubaoConfig.apiKey || "",
+    },
+    ernie: {
+      url: ernieConfig.url || "https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop",
+      apiKey: ernieConfig.apiKey || "",
+    },
+    glm: {
+      url: glmConfig.url || "https://open.bigmodel.cn/api/paas/v4",
+      apiKey: glmConfig.apiKey || "",
+    },
+  };
+}
+
+export const CONVERSATION_HISTORY_KEY = "conversationHistory";
+export const MAX_HISTORY_ITEMS = 50;
+
+export async function saveConversation(conversation) {
+  try {
+    const history = await getConversationHistory();
+    const newConversation = {
+      id: conversation.id || Date.now().toString(),
+      title: conversation.title || "新对话",
+      messages: conversation.messages || [],
+      model: conversation.model || "",
+      modelProvider: conversation.modelProvider || "",
+      createdAt: conversation.createdAt || Date.now(),
+      updatedAt: Date.now(),
+      tags: conversation.tags || [],
+      metadata: conversation.metadata || {},
+    };
+
+    const existingIndex = history.findIndex((c) => c.id === newConversation.id);
+    if (existingIndex >= 0) {
+      history[existingIndex] = newConversation;
+    } else {
+      history.unshift(newConversation);
+    }
+
+    if (history.length > MAX_HISTORY_ITEMS) {
+      history.splice(MAX_HISTORY_ITEMS);
+    }
+
+    await setItem(CONVERSATION_HISTORY_KEY, history);
+    return newConversation;
+  } catch (error) {
+    console.error("保存对话失败:", error);
+    throw error;
+  }
+}
+
+export async function getConversationHistory() {
+  try {
+    const history = await getItem(CONVERSATION_HISTORY_KEY);
+    return Array.isArray(history) ? history : [];
+  } catch (error) {
+    console.error("获取对话历史失败:", error);
+    return [];
+  }
+}
+
+export async function getConversationById(id) {
+  try {
+    const history = await getConversationHistory();
+    return history.find((c) => c.id === id) || null;
+  } catch (error) {
+    console.error("获取对话失败:", error);
+    return null;
+  }
+}
+
+export async function deleteConversation(id) {
+  try {
+    const history = await getConversationHistory();
+    const filteredHistory = history.filter((c) => c.id !== id);
+    await setItem(CONVERSATION_HISTORY_KEY, filteredHistory);
+    return true;
+  } catch (error) {
+    console.error("删除对话失败:", error);
+    throw error;
+  }
+}
+
+export async function clearConversationHistory() {
+  try {
+    await setItem(CONVERSATION_HISTORY_KEY, []);
+    return true;
+  } catch (error) {
+    console.error("清空对话历史失败:", error);
+    throw error;
+  }
+}
+
+export async function updateConversationTitle(id, title) {
+  try {
+    const history = await getConversationHistory();
+    const index = history.findIndex((c) => c.id === id);
+    if (index >= 0) {
+      history[index].title = title;
+      history[index].updatedAt = Date.now();
+      await setItem(CONVERSATION_HISTORY_KEY, history);
+      return history[index];
+    }
+    return null;
+  } catch (error) {
+    console.error("更新对话标题失败:", error);
+    throw error;
+  }
+}
+
+export async function searchConversations(keyword) {
+  try {
+    const history = await getConversationHistory();
+    if (!keyword) return history;
+    
+    const lowerKeyword = keyword.toLowerCase();
+    return history.filter((c) => {
+      if (c.title?.toLowerCase().includes(lowerKeyword)) return true;
+      if (c.messages?.some((m) => m.content?.toLowerCase().includes(lowerKeyword))) return true;
+      if (c.tags?.some((t) => t.toLowerCase().includes(lowerKeyword))) return true;
+      return false;
+    });
+  } catch (error) {
+    console.error("搜索对话失败:", error);
+    return [];
+  }
+}

@@ -1,4 +1,4 @@
-import { deepseekModel, openaiModel } from "../../config/models";
+import { deepseekModel, openaiModel, qwenModel, doubaoModel, ernieModel, glmModel } from "../../config/models";
 import { Bot, ChevronDown, Scissors } from "lucide-react";
 import {
   getDeepSeekApiKey,
@@ -8,6 +8,10 @@ import {
   getOpenAiUrl,
   getOllamaModels,
   getCustomModels,
+  getQwenConfig,
+  getDoubaoConfig,
+  getErnieConfig,
+  getGlmConfig,
 } from "../../../../public/storage";
 import { useState, useEffect, useRef } from "react";
 
@@ -40,15 +44,29 @@ const ModelSelector = ({
   // 初始化模型列表
   useEffect(() => {
     const initializeModelList = async () => {
-      const [deepSeekKey, openaiKey, ollamaModels, customModels, lmstudioModels, openaiUrl] =
-        await Promise.all([
-          getDeepSeekApiKey(),
-          getOpenaiApiKey(),
-          getOllamaModels(),
-          getCustomModels(),
-          getLmstudioModels(),
-          getOpenAiUrl(),
-        ]);
+      const [
+        deepSeekKey,
+        openaiKey,
+        ollamaModels,
+        customModels,
+        lmstudioModels,
+        openaiUrl,
+        qwenConfig,
+        doubaoConfig,
+        ernieConfig,
+        glmConfig,
+      ] = await Promise.all([
+        getDeepSeekApiKey(),
+        getOpenaiApiKey(),
+        getOllamaModels(),
+        getCustomModels(),
+        getLmstudioModels(),
+        getOpenAiUrl(),
+        getQwenConfig(),
+        getDoubaoConfig(),
+        getErnieConfig(),
+        getGlmConfig(),
+      ]);
       const customConfig = await getCustomConfig();
 
       const newModelList = [
@@ -59,6 +77,22 @@ const ModelSelector = ({
         ...Object.values(openaiModel).map((model) => ({
           ...model,
           disabled: !openaiKey,
+        })),
+        ...Object.values(qwenModel).map((model) => ({
+          ...model,
+          disabled: !qwenConfig?.apiKey,
+        })),
+        ...Object.values(doubaoModel).map((model) => ({
+          ...model,
+          disabled: !doubaoConfig?.apiKey,
+        })),
+        ...Object.values(ernieModel).map((model) => ({
+          ...model,
+          disabled: !ernieConfig?.apiKey,
+        })),
+        ...Object.values(glmModel).map((model) => ({
+          ...model,
+          disabled: !glmConfig?.apiKey,
         })),
         ...Object.values(ollamaModels).map((model) => ({
           ...model,
@@ -115,6 +149,34 @@ const ModelSelector = ({
                 <ModelGroup
                   title="By OpenAI"
                   models={modelList.filter((model) => model.provider === "openai")}
+                  selectedModel={selectedModel}
+                  selectedModelProvider={selectedModelProvider}
+                  onModelSelect={handleModelSelect}
+                />
+                <ModelGroup
+                  title="通义千问"
+                  models={modelList.filter((model) => model.provider === "qwen")}
+                  selectedModel={selectedModel}
+                  selectedModelProvider={selectedModelProvider}
+                  onModelSelect={handleModelSelect}
+                />
+                <ModelGroup
+                  title="豆包"
+                  models={modelList.filter((model) => model.provider === "doubao")}
+                  selectedModel={selectedModel}
+                  selectedModelProvider={selectedModelProvider}
+                  onModelSelect={handleModelSelect}
+                />
+                <ModelGroup
+                  title="文心一言"
+                  models={modelList.filter((model) => model.provider === "ernie")}
+                  selectedModel={selectedModel}
+                  selectedModelProvider={selectedModelProvider}
+                  onModelSelect={handleModelSelect}
+                />
+                <ModelGroup
+                  title="智谱清言"
+                  models={modelList.filter((model) => model.provider === "glm")}
                   selectedModel={selectedModel}
                   selectedModelProvider={selectedModelProvider}
                   onModelSelect={handleModelSelect}

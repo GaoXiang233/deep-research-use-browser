@@ -7,6 +7,10 @@ import {
   getCustomModelIds,
   getCustomConfig,
   getOpenAiUrl,
+  getQwenConfig,
+  getDoubaoConfig,
+  getErnieConfig,
+  getGlmConfig,
 } from "../../../../public/storage";
 import { NavBar } from "./modules/navBar";
 import { ModelSettings } from "./modules/modelSetting";
@@ -72,15 +76,29 @@ export const SettingPage = ({ setSettings, settings }) => {
   }, []);
 
   const loadModelConfigs = async () => {
-    const [deepseekApiKey, openaiApiKey, ollamaConfig, lmstudioConfig, customConfig, openaiUrl] =
-      await Promise.all([
-        getDeepSeekApiKey(),
-        getOpenaiApiKey(),
-        getOllamaConfig(),
-        getLmstudioConfig(),
-        getCustomConfig(),
-        getOpenAiUrl(),
-      ]);
+    const [
+      deepseekApiKey,
+      openaiApiKey,
+      ollamaConfig,
+      lmstudioConfig,
+      customConfig,
+      openaiUrl,
+      qwenConfig,
+      doubaoConfig,
+      ernieConfig,
+      glmConfig,
+    ] = await Promise.all([
+      getDeepSeekApiKey(),
+      getOpenaiApiKey(),
+      getOllamaConfig(),
+      getLmstudioConfig(),
+      getCustomConfig(),
+      getOpenAiUrl(),
+      getQwenConfig(),
+      getDoubaoConfig(),
+      getErnieConfig(),
+      getGlmConfig(),
+    ]);
 
     return {
       deepseek: { apiKey: deepseekApiKey },
@@ -96,6 +114,22 @@ export const SettingPage = ({ setSettings, settings }) => {
       custom: {
         url: customConfig.url || "",
         apiKey: customConfig.apiKey || "",
+      },
+      qwen: {
+        url: qwenConfig.url || "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        apiKey: qwenConfig.apiKey || "",
+      },
+      doubao: {
+        url: doubaoConfig.url || "https://ark.cn-beijing.volces.com/api/v3",
+        apiKey: doubaoConfig.apiKey || "",
+      },
+      ernie: {
+        url: ernieConfig.url || "https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop",
+        apiKey: ernieConfig.apiKey || "",
+      },
+      glm: {
+        url: glmConfig.url || "https://open.bigmodel.cn/api/paas/v4",
+        apiKey: glmConfig.apiKey || "",
       },
     };
   };

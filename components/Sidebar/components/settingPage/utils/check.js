@@ -257,9 +257,7 @@ export const validateAllCustomModels = async (url, apiKey) => {
         error: "验证失败",
       }));
 
-    // 保存有效的模型ID列表
     await setCustomModelIds(validModelIds);
-    // 同时更新 customModels 存储
     await setCustomModels(validModelIds);
     await setModelAndUrlConig();
 
@@ -267,5 +265,153 @@ export const validateAllCustomModels = async (url, apiKey) => {
   } catch (error) {
     console.error("批量验证模型时出错:", error);
     throw new Error("验证失败");
+  }
+};
+
+export const checkQwenApiKey = async (apiKey, baseUrl = null) => {
+  try {
+    if (!apiKey) {
+      throw new Error("请输入 API Key");
+    }
+
+    const url = baseUrl
+      ? `${baseUrl.replace(/\/$/, "")}/chat/completions`
+      : "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "qwen-turbo",
+        messages: [{ role: "user", content: "Hi" }],
+        max_tokens: 5,
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "验证失败");
+    }
+
+    await setModelAndUrlConig();
+
+    return true;
+  } catch (error) {
+    console.error("通义千问API密钥验证错误:", error);
+    throw error;
+  }
+};
+
+export const checkDoubaoApiKey = async (apiKey, baseUrl = null) => {
+  try {
+    if (!apiKey) {
+      throw new Error("请输入 API Key");
+    }
+
+    const url = baseUrl
+      ? `${baseUrl.replace(/\/$/, "")}/chat/completions`
+      : "https://ark.cn-beijing.volces.com/api/v3/chat/completions";
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "Doubao-lite-128k",
+        messages: [{ role: "user", content: "Hi" }],
+        max_tokens: 5,
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "验证失败");
+    }
+
+    await setModelAndUrlConig();
+
+    return true;
+  } catch (error) {
+    console.error("豆包API密钥验证错误:", error);
+    throw error;
+  }
+};
+
+export const checkErnieApiKey = async (apiKey, baseUrl = null) => {
+  try {
+    if (!apiKey) {
+      throw new Error("请输入 API Key");
+    }
+
+    const url = baseUrl
+      ? `${baseUrl.replace(/\/$/, "")}/chat/completions`
+      : "https://aip.baidubce.com/rpc/2.0/ai_custom/v1/wenxinworkshop/chat/completions";
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "ERNIE-Speed-128K",
+        messages: [{ role: "user", content: "Hi" }],
+        max_tokens: 5,
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "验证失败");
+    }
+
+    await setModelAndUrlConig();
+
+    return true;
+  } catch (error) {
+    console.error("文心一言API密钥验证错误:", error);
+    throw error;
+  }
+};
+
+export const checkGlmApiKey = async (apiKey, baseUrl = null) => {
+  try {
+    if (!apiKey) {
+      throw new Error("请输入 API Key");
+    }
+
+    const url = baseUrl
+      ? `${baseUrl.replace(/\/$/, "")}/chat/completions`
+      : "https://open.bigmodel.cn/api/paas/v4/chat/completions";
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "glm-4-flash",
+        messages: [{ role: "user", content: "Hi" }],
+        max_tokens: 5,
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message || "验证失败");
+    }
+
+    await setModelAndUrlConig();
+
+    return true;
+  } catch (error) {
+    console.error("智谱清言API密钥验证错误:", error);
+    throw error;
   }
 };
